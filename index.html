@@ -88,6 +88,15 @@
                         <span>가보고 싶은 곳 후보</span>
                         <span id="wishlistCountBadge" class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[11px] font-bold tabular-nums">0</span>
                     </button>
+                    <button
+                        onclick="switchMainView('checklist')"
+                        id="mainTabChecklist"
+                        class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer"
+                    >
+                        <i data-lucide="check-square" class="w-4 h-4 text-blue-600"></i>
+                        <span>준비물 체크리스트</span>
+                        <span id="checklistCountBadge" class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[11px] font-bold tabular-nums">0</span>
+                    </button>
                 </nav>
                 <span class="hidden sm:inline text-xs text-gray-400">2027.02.03 - 02.06 · 3박 4일</span>
             </div>
@@ -256,6 +265,86 @@
                 </section>
             </div>
         </div>
+
+        <!-- [뷰 3] 준비물 체크리스트 화면 -->
+        <div id="viewChecklistSection" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- 좌측(4컬럼): 준비물 등록 / 수정 폼 -->
+                <section class="lg:col-span-4 bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-2xs lg:sticky lg:top-32">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 id="checkFormTitle" class="text-base font-bold text-gray-900">새 준비물 추가</h2>
+                            <p class="text-xs text-gray-500 mt-0.5">공동 또는 개인별 준비 항목과 마감일을 등록하세요.</p>
+                        </div>
+                        <button type="button" id="checkFormResetBtn" onclick="resetChecklistForm()" class="hidden text-xs font-semibold text-gray-500 hover:text-gray-900 cursor-pointer">
+                            새로 작성
+                        </button>
+                    </div>
+
+                    <form onsubmit="saveChecklistItem(event)" class="space-y-3.5">
+                        <input type="hidden" id="editCheckId" value="">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">제목 *</label>
+                            <input type="text" id="checkTitle" required placeholder="예: 여권 유효기간 확인, 일본 eSIM 구매, 돼지코" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-blue-600">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1.5">예상 비용 (원)</label>
+                                <input type="number" id="checkCost" min="0" step="100" value="0" placeholder="예: 15000" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs text-gray-900 tabular-nums focus:outline-none focus:border-blue-600">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 mb-1.5">준비기한 (날짜) *</label>
+                                <input type="date" id="checkDueDate" required value="2027-01-31" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs font-medium text-gray-900 tabular-nums focus:outline-none focus:border-blue-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-semibold text-gray-700">대상 인원 (쉼표로 구분) *</label>
+                                <button type="button" onclick="document.getElementById('checkMembers').value = 'A, B, C'" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer">
+                                    A, B, C 기본값
+                                </button>
+                            </div>
+                            <input type="text" id="checkMembers" required value="A, B, C" placeholder="예: A, B, C" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-blue-600">
+                            <p class="text-[11px] text-gray-400 mt-1">입력한 이름별로 파란색 완료 체크 버튼이 생성됩니다.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1.5">내용 / 세부 안내</label>
+                            <textarea id="checkContent" rows="3" placeholder="예: 출발일 기준 만료일 6개월 이상 남았는지 확인, 각자 앱에서 미리 개통" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-blue-600"></textarea>
+                        </div>
+
+                        <button type="submit" id="checkSubmitBtn" class="w-full py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            체크리스트에 추가하기
+                        </button>
+                    </form>
+                </section>
+
+                <!-- 우측(8컬럼): 준비물 현황 & 인원별 체크 보드 -->
+                <section class="lg:col-span-8 space-y-4">
+                    <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2.5">
+                                <h2 class="text-base font-bold text-gray-900">인원별 준비 현황</h2>
+                                <span id="checklistSummaryPill" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold tabular-nums">0 / 0 완료</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5">본인 이름 버튼을 클릭하면 <strong class="text-blue-600">파란색 완료 표시</strong>로 실시간 저장됩니다.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+                            <button onclick="setCheckFilter('all')" data-checkfilter="all" class="check-filter-btn px-3 py-1.5 rounded-lg bg-gray-900 text-white cursor-pointer transition">전체</button>
+                            <button onclick="setCheckFilter('pending')" data-checkfilter="pending" class="check-filter-btn px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:text-gray-900 cursor-pointer transition">미완료만</button>
+                            <button onclick="setCheckFilter('done')" data-checkfilter="done" class="check-filter-btn px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:text-gray-900 cursor-pointer transition">전원 완료</button>
+                        </div>
+                    </div>
+
+                    <div id="checklistGridContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </section>
+            </div>
+        </div>
     </main>
 
     <!-- 플로팅 툴팁 -->
@@ -399,6 +488,13 @@
         window.saveWishlistItem = (...args) => saveWishlistItem(...args);
         window.deleteWishlistItem = (...args) => deleteWishlistItem(...args);
         window.promoteWishToSchedule = (...args) => promoteWishToSchedule(...args);
+
+        window.setCheckFilter = (...args) => setCheckFilter(...args);
+        window.resetChecklistForm = (...args) => resetChecklistForm(...args);
+        window.editChecklistItem = (...args) => editChecklistItem(...args);
+        window.saveChecklistItem = (...args) => saveChecklistItem(...args);
+        window.deleteChecklistItem = (...args) => deleteChecklistItem(...args);
+        window.toggleMemberCheck = (...args) => toggleMemberCheck(...args);
 
         // ============================================================================
         // 1. 초기 여행 데이터 (2027.02.03 청주출발 ~ 2027.02.06 청주도착)
@@ -675,6 +771,45 @@
             }
         ];
 
+        const INITIAL_CHECKLIST_DATA = [
+            {
+                id: "chk-1",
+                title: "여권 유효기간 확인 & 비짓재팬웹 등록",
+                cost: 0,
+                content: "여권 만료일 6개월 이상 확인 후 입국심사·세관 QR 코드 미리 캡처해두기",
+                members: ["A", "B", "C"],
+                checkedBy: ["A"],
+                dueDate: "2027-01-25"
+            },
+            {
+                id: "chk-2",
+                title: "일본 eSIM 또는 유심 구매",
+                cost: 12000,
+                content: "3박 4일 매일 2GB 이상 데이터 무제한 상품 구매 후 출국 전 QR 등록",
+                members: ["A", "B", "C"],
+                checkedBy: [],
+                dueDate: "2027-01-30"
+            },
+            {
+                id: "chk-3",
+                title: "트래블월렛 / 트래블로그 엔화 환전",
+                cost: 300000,
+                content: "편의점·세븐은행 ATM 출금용 실물 카드 지참 및 앱 내 엔화 충전 완료",
+                members: ["A", "B", "C"],
+                checkedBy: ["A", "B"],
+                dueDate: "2027-02-01"
+            },
+            {
+                id: "chk-4",
+                title: "110V 돼지코 어댑터 & 보조배터리",
+                cost: 5000,
+                content: "보조배터리는 반드시 기내 수하물(백팩)에 넣기 (위탁 수하물 반입 금지)",
+                members: ["A", "B", "C"],
+                checkedBy: [],
+                dueDate: "2027-02-02"
+            }
+        ];
+
         // ============================================================================
         // 2. 카테고리 및 권역 설정
         // ============================================================================
@@ -738,8 +873,10 @@
 
         let scheduleItems = JSON.parse(JSON.stringify(INITIAL_TRIP_DATA));
         let wishlistItems = JSON.parse(JSON.stringify(INITIAL_WISHLIST_DATA));
+        let checklistItems = JSON.parse(JSON.stringify(INITIAL_CHECKLIST_DATA));
         let currentDayFilter = "all";
         let currentWishFilter = "all";
+        let currentCheckFilter = "all";
         let currentMainView = "schedule";
 
         let db = null;
@@ -767,8 +904,10 @@
             try {
                 const savedSched = localStorage.getItem("osaka_trip_2027_schedule");
                 const savedWish = localStorage.getItem("osaka_trip_2027_wishlist");
+                const savedCheck = localStorage.getItem("osaka_trip_2027_checklist");
                 if (savedSched) scheduleItems = JSON.parse(savedSched);
                 if (savedWish) wishlistItems = JSON.parse(savedWish);
+                if (savedCheck) checklistItems = JSON.parse(savedCheck);
             } catch (e) {}
         }
 
@@ -776,6 +915,7 @@
             try {
                 localStorage.setItem("osaka_trip_2027_schedule", JSON.stringify(scheduleItems));
                 localStorage.setItem("osaka_trip_2027_wishlist", JSON.stringify(wishlistItems));
+                localStorage.setItem("osaka_trip_2027_checklist", JSON.stringify(checklistItems));
             } catch (e) {}
         }
 
@@ -785,6 +925,10 @@
 
         function getWishlistCollection() {
             return collection(db, "artifacts", appId, "public", "data", "wishlistItems");
+        }
+
+        function getChecklistCollection() {
+            return collection(db, "artifacts", appId, "public", "data", "checklistItems");
         }
 
         function getSeedMetaDoc() {
@@ -819,6 +963,7 @@
 
                 const schedCol = getScheduleCollection();
                 const wishCol = getWishlistCollection();
+                const checkCol = getChecklistCollection();
 
                 if (!seedFlags.scheduleSeeded) {
                     const existingSched = await getDocs(schedCol);
@@ -840,35 +985,43 @@
                     await setDoc(metaDocRef, { wishlistSeeded: true }, { merge: true });
                 }
 
-                // 1) 일정 컬렉션 실시간 구독
+                if (!seedFlags.checklistSeeded) {
+                    const existingCheck = await getDocs(checkCol);
+                    if (existingCheck.empty) {
+                        for (const chk of checklistItems) {
+                            await setDoc(doc(checkCol, chk.id), chk);
+                        }
+                    }
+                    await setDoc(metaDocRef, { checklistSeeded: true }, { merge: true });
+                }
+
+                // 실시간 스냅샷 리스너 등록
                 onSnapshot(schedCol, (snapshot) => {
-                    const remoteItems = [];
-                    snapshot.forEach((docSnap) => {
-                        remoteItems.push(docSnap.data());
-                    });
-                    scheduleItems = remoteItems;
+                    const list = [];
+                    snapshot.forEach(docSnap => list.push(docSnap.data()));
+                    scheduleItems = list;
                     saveLocalFallback();
-                    isCloudReady = true;
-                    updateSyncBadge("live", "실시간 공유 중");
                     renderAll();
-                }, (err) => {
-                    console.error("일정 구독 오류:", err);
-                    updateSyncBadge("error", "Firestore 규칙 확인");
                 });
 
-                // 2) 후보 메모 컬렉션 실시간 구독
                 onSnapshot(wishCol, (snapshot) => {
-                    const remoteWishes = [];
-                    snapshot.forEach((docSnap) => {
-                        remoteWishes.push(docSnap.data());
-                    });
-                    wishlistItems = remoteWishes;
+                    const list = [];
+                    snapshot.forEach(docSnap => list.push(docSnap.data()));
+                    wishlistItems = list;
                     saveLocalFallback();
                     renderWishlist();
-                }, (err) => {
-                    console.error("후보 메모 구독 오류:", err);
                 });
 
+                onSnapshot(checkCol, (snapshot) => {
+                    const list = [];
+                    snapshot.forEach(docSnap => list.push(docSnap.data()));
+                    checklistItems = list;
+                    saveLocalFallback();
+                    renderChecklist();
+                });
+
+                isCloudReady = true;
+                updateSyncBadge("live", "실시간 공유 중");
             } catch (error) {
                 console.error("Firebase 연결 실패:", error);
                 if (error && error.code === "auth/unauthorized-domain") {
@@ -881,19 +1034,25 @@
         }
 
         // ============================================================================
-        // 4. 유틸리티 함수
+        // 4. 공용 유틸리티 함수
         // ============================================================================
         function timeToMinutes(timeStr) {
-            if (!timeStr || !timeStr.includes(":")) return 0;
+            if (!timeStr || typeof timeStr !== "string") return 0;
             const [h, m] = timeStr.split(":").map(Number);
-            return h * 60 + m;
+            return (h || 0) * 60 + (m || 0);
         }
 
-        function minutesToTime(mins) {
-            const clamped = Math.max(0, Math.min(1439, mins));
+        function minutesToTime(totalMins) {
+            const clamped = Math.max(0, Math.min(1439, Math.round(totalMins)));
             const h = String(Math.floor(clamped / 60)).padStart(2, "0");
             const m = String(clamped % 60).padStart(2, "0");
             return `${h}:${m}`;
+        }
+
+        function getDayItems(dayNum) {
+            return scheduleItems
+                .filter(i => Number(i.day) === Number(dayNum))
+                .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
         }
 
         function formatJpy(amount) {
@@ -906,65 +1065,75 @@
         }
 
         function escapeHtml(str) {
-            return String(str || "")
+            return String(str ?? "")
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
-        function getDayItems(dayNum) {
-            return scheduleItems
-                .filter(item => Number(item.day) === Number(dayNum))
-                .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
-        }
-
+        let toastTimer = null;
         function showToast(msg) {
             const toast = document.getElementById("toastMessage");
-            const text = document.getElementById("toastText");
-            text.textContent = msg;
+            const textEl = document.getElementById("toastText");
+            if (!toast || !textEl) return;
+            textEl.textContent = msg;
             toast.classList.remove("hidden");
             toast.classList.add("flex");
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 toast.classList.add("hidden");
                 toast.classList.remove("flex");
             }, 2600);
         }
 
         // ============================================================================
-        // 5. 메인 화면 탭 전환 (일정 vs 후보 메모장)
+        // 5. 메인 화면 탭 전환 (일정 vs 후보 메모장 vs 준비물 체크리스트)
         // ============================================================================
         function switchMainView(viewName) {
             currentMainView = viewName;
             const schedSec = document.getElementById("viewScheduleSection");
             const wishSec = document.getElementById("viewWishlistSection");
+            const checkSec = document.getElementById("viewChecklistSection");
             const tabSched = document.getElementById("mainTabSchedule");
             const tabWish = document.getElementById("mainTabWishlist");
+            const tabCheck = document.getElementById("mainTabChecklist");
             const headerBtn = document.getElementById("headerPrimaryBtn");
             const headerBtnText = document.getElementById("headerPrimaryBtnText");
 
+            const activeTabClass = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-gray-900 shadow-2xs border border-gray-200/80 transition cursor-pointer";
+            const inactiveTabClass = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer";
+
+            schedSec.classList.add("hidden");
+            wishSec.classList.add("hidden");
+            checkSec.classList.add("hidden");
+
+            tabSched.className = inactiveTabClass;
+            tabWish.className = inactiveTabClass;
+            tabCheck.className = inactiveTabClass;
+
             if (viewName === "schedule") {
                 schedSec.classList.remove("hidden");
-                wishSec.classList.add("hidden");
-
-                tabSched.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-gray-900 shadow-2xs border border-gray-200/80 transition cursor-pointer";
-                tabWish.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer";
-
+                tabSched.className = activeTabClass;
                 headerBtn.onclick = () => openItemModal();
                 headerBtnText.textContent = "일정 추가";
-            } else {
-                schedSec.classList.add("hidden");
+            } else if (viewName === "wishlist") {
                 wishSec.classList.remove("hidden");
-
-                tabWish.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-gray-900 shadow-2xs border border-gray-200/80 transition cursor-pointer";
-                tabSched.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer";
-
+                tabWish.className = activeTabClass;
                 headerBtn.onclick = () => {
                     resetWishlistForm();
                     document.getElementById("wishName").focus();
                 };
                 headerBtnText.textContent = "후보 작성";
+            } else if (viewName === "checklist") {
+                checkSec.classList.remove("hidden");
+                tabCheck.className = activeTabClass;
+                headerBtn.onclick = () => {
+                    resetChecklistForm();
+                    document.getElementById("checkTitle").focus();
+                };
+                headerBtnText.textContent = "준비물 추가";
             }
             if (window.lucide) lucide.createIcons();
         }
@@ -1417,6 +1586,284 @@
         }
 
         // ============================================================================
+        // 8-2. 준비물 체크리스트 CRUD & 인원별 파란색 체크 토글
+        // ============================================================================
+        function setCheckFilter(filterVal) {
+            currentCheckFilter = filterVal;
+            document.querySelectorAll(".check-filter-btn").forEach(btn => {
+                const isSelected = btn.dataset.checkfilter === filterVal;
+                if (isSelected) {
+                    btn.className = "check-filter-btn px-3 py-1.5 rounded-lg bg-gray-900 text-white cursor-pointer transition";
+                } else {
+                    btn.className = "check-filter-btn px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:text-gray-900 cursor-pointer transition";
+                }
+            });
+            renderChecklist();
+        }
+
+        function formatDueBadge(dueDateStr) {
+            if (!dueDateStr) return { text: "기한 미정", cls: "bg-gray-100 text-gray-600" };
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(dueDateStr + "T00:00:00");
+            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+            const shortDate = dueDateStr.slice(5).replace("-", ".");
+
+            if (diffDays < 0) {
+                return { text: `${shortDate} 마감지남`, cls: "bg-rose-50 text-rose-700 border border-rose-200" };
+            } else if (diffDays === 0) {
+                return { text: `${shortDate} (오늘 마감)`, cls: "bg-amber-50 text-amber-800 border border-amber-200" };
+            } else if (diffDays <= 7) {
+                return { text: `${shortDate} (D-${diffDays})`, cls: "bg-amber-50 text-amber-800 border border-amber-200" };
+            }
+            return { text: `${shortDate}까지`, cls: "bg-slate-100 text-slate-700 border border-slate-200/80" };
+        }
+
+        function renderChecklist() {
+            const countBadge = document.getElementById("checklistCountBadge");
+            if (countBadge) countBadge.textContent = checklistItems.length;
+
+            const completedCount = checklistItems.filter(item => {
+                const members = Array.isArray(item.members) ? item.members : [];
+                const checked = Array.isArray(item.checkedBy) ? item.checkedBy : [];
+                return members.length > 0 && members.every(m => checked.includes(m));
+            }).length;
+
+            const summaryPill = document.getElementById("checklistSummaryPill");
+            if (summaryPill) {
+                summaryPill.textContent = `${completedCount} / ${checklistItems.length} 전원 완료`;
+            }
+
+            const container = document.getElementById("checklistGridContainer");
+            if (!container) return;
+
+            let filtered = [...checklistItems].sort((a, b) => (a.dueDate || "9999-12-31").localeCompare(b.dueDate || "9999-12-31"));
+
+            if (currentCheckFilter === "pending") {
+                filtered = filtered.filter(item => {
+                    const members = item.members || [];
+                    const checked = item.checkedBy || [];
+                    return !(members.length > 0 && members.every(m => checked.includes(m)));
+                });
+            } else if (currentCheckFilter === "done") {
+                filtered = filtered.filter(item => {
+                    const members = item.members || [];
+                    const checked = item.checkedBy || [];
+                    return members.length > 0 && members.every(m => checked.includes(m));
+                });
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
+                        <p class="text-sm font-semibold text-gray-700">표시할 준비물 항목이 없습니다.</p>
+                        <p class="text-xs text-gray-400 mt-1">좌측 입력창에서 필요한 준비물과 마감 날짜를 추가해보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const members = Array.isArray(item.members) && item.members.length > 0 ? item.members : ["A", "B", "C"];
+                const checkedBy = Array.isArray(item.checkedBy) ? item.checkedBy : [];
+                const isAllDone = members.every(m => checkedBy.includes(m));
+                const doneMembersCount = members.filter(m => checkedBy.includes(m)).length;
+                const dueInfo = formatDueBadge(item.dueDate);
+                const costNum = Number(item.cost || 0);
+
+                const memberButtonsHtml = members.map(member => {
+                    const isChecked = checkedBy.includes(member);
+                    if (isChecked) {
+                        return `
+                            <button
+                                type="button"
+                                onclick="toggleMemberCheck('${item.id}', '${escapeHtml(member)}')"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                            >
+                                <span class="w-4 h-4 rounded-md bg-white/20 flex items-center justify-center text-[11px]">✓</span>
+                                <span>${escapeHtml(member)}</span>
+                            </button>
+                        `;
+                    }
+                    return `
+                        <button
+                            type="button"
+                            onclick="toggleMemberCheck('${item.id}', '${escapeHtml(member)}')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-gray-600 hover:text-blue-700 border border-gray-300 hover:border-blue-300 text-xs font-semibold transition cursor-pointer"
+                        >
+                            <span class="w-4 h-4 rounded-md border border-gray-300 bg-gray-50 flex items-center justify-center"></span>
+                            <span>${escapeHtml(member)}</span>
+                        </button>
+                    `;
+                }).join("");
+
+                return `
+                    <article class="bg-white rounded-2xl border ${isAllDone ? "border-blue-200 bg-blue-50/20" : "border-gray-200"} p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-4 transition">
+                        <div class="space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums ${dueInfo.cls}">${escapeHtml(dueInfo.text)}</span>
+                                    ${costNum > 0 ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold tabular-nums">${costNum.toLocaleString("ko-KR")}원</span>` : `<span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-500 text-[11px] font-medium">비용 없음</span>`}
+                                    ${isAllDone ? `<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-bold">전원 준비완료</span>` : ""}
+                                </div>
+
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="editChecklistItem('${item.id}')" title="수정" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-800 hover:bg-gray-100 transition cursor-pointer">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="deleteChecklistItem('${item.id}')" title="삭제" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <h3 class="text-sm sm:text-base font-bold ${isAllDone ? "text-blue-950" : "text-gray-900"} leading-snug">${escapeHtml(item.title)}</h3>
+
+                            ${item.content ? `
+                                <p class="text-xs text-gray-600 leading-relaxed whitespace-pre-line">${escapeHtml(item.content)}</p>
+                            ` : `<p class="text-xs text-gray-400 italic">상세 내용 없음</p>`}
+                        </div>
+
+                        <div class="pt-3 border-t border-gray-100 space-y-2">
+                            <div class="flex items-center justify-between text-[11px] font-semibold text-gray-500">
+                                <span>준비 체크 (본인 이름 클릭)</span>
+                                <span class="tabular-nums ${isAllDone ? "text-blue-600 font-bold" : "text-gray-500"}">${doneMembersCount} / ${members.length}명 완료</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${memberButtonsHtml}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function resetChecklistForm() {
+            document.getElementById("editCheckId").value = "";
+            document.getElementById("checkTitle").value = "";
+            document.getElementById("checkCost").value = 0;
+            document.getElementById("checkDueDate").value = "2027-01-31";
+            document.getElementById("checkMembers").value = "A, B, C";
+            document.getElementById("checkContent").value = "";
+            document.getElementById("checkFormTitle").textContent = "새 준비물 추가";
+            document.getElementById("checkSubmitBtn").textContent = "체크리스트에 추가하기";
+            document.getElementById("checkFormResetBtn").classList.add("hidden");
+        }
+
+        function editChecklistItem(checkId) {
+            const item = checklistItems.find(c => c.id === checkId);
+            if (!item) return;
+
+            document.getElementById("editCheckId").value = item.id;
+            document.getElementById("checkTitle").value = item.title;
+            document.getElementById("checkCost").value = item.cost || 0;
+            document.getElementById("checkDueDate").value = item.dueDate || "2027-01-31";
+            document.getElementById("checkMembers").value = (item.members || ["A", "B", "C"]).join(", ");
+            document.getElementById("checkContent").value = item.content || "";
+
+            document.getElementById("checkFormTitle").textContent = "준비물 내용 수정";
+            document.getElementById("checkSubmitBtn").textContent = "수정 내용 저장";
+            document.getElementById("checkFormResetBtn").classList.remove("hidden");
+            document.getElementById("checkTitle").focus();
+        }
+
+        async function saveChecklistItem(event) {
+            event.preventDefault();
+            const editId = document.getElementById("editCheckId").value;
+            const existing = editId ? checklistItems.find(c => c.id === editId) : null;
+
+            const rawMembers = document.getElementById("checkMembers").value
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean);
+            const members = rawMembers.length > 0 ? Array.from(new Set(rawMembers)) : ["A", "B", "C"];
+            const prevChecked = existing && Array.isArray(existing.checkedBy) ? existing.checkedBy : [];
+            const validCheckedBy = prevChecked.filter(m => members.includes(m));
+
+            const payload = {
+                id: editId || `chk-${Date.now()}`,
+                title: document.getElementById("checkTitle").value.trim(),
+                cost: Math.max(0, Number(document.getElementById("checkCost").value || 0)),
+                dueDate: document.getElementById("checkDueDate").value,
+                members,
+                checkedBy: validCheckedBy,
+                content: document.getElementById("checkContent").value.trim()
+            };
+
+            if (editId) {
+                const idx = checklistItems.findIndex(c => c.id === editId);
+                if (idx !== -1) checklistItems[idx] = payload;
+            } else {
+                checklistItems.unshift(payload);
+            }
+
+            saveLocalFallback();
+            resetChecklistForm();
+            renderChecklist();
+            showToast(editId ? "준비물이 수정되었습니다." : "체크리스트에 추가되었습니다.");
+
+            if (isCloudReady && db) {
+                try {
+                    await setDoc(doc(getChecklistCollection(), payload.id), payload);
+                } catch (e) {
+                    console.error("체크리스트 저장 동기화 실패:", e);
+                }
+            }
+        }
+
+        async function toggleMemberCheck(checkId, memberName) {
+            const idx = checklistItems.findIndex(c => c.id === checkId);
+            if (idx === -1) return;
+
+            const item = checklistItems[idx];
+            const checkedSet = new Set(Array.isArray(item.checkedBy) ? item.checkedBy : []);
+            let isNowChecked = false;
+
+            if (checkedSet.has(memberName)) {
+                checkedSet.delete(memberName);
+                isNowChecked = false;
+            } else {
+                checkedSet.add(memberName);
+                isNowChecked = true;
+            }
+
+            const updatedItem = {
+                ...item,
+                checkedBy: Array.from(checkedSet)
+            };
+            checklistItems[idx] = updatedItem;
+
+            saveLocalFallback();
+            renderChecklist();
+            showToast(isNowChecked ? `${memberName}님 준비 완료 체크되었습니다.` : `${memberName}님 체크가 해제되었습니다.`);
+
+            if (isCloudReady && db) {
+                try {
+                    await setDoc(doc(getChecklistCollection(), updatedItem.id), updatedItem);
+                } catch (e) {
+                    console.error("체크 상태 동기화 실패:", e);
+                }
+            }
+        }
+
+        async function deleteChecklistItem(checkId) {
+            checklistItems = checklistItems.filter(c => c.id !== checkId);
+            saveLocalFallback();
+            renderChecklist();
+            showToast("준비물 항목이 삭제되었습니다.");
+
+            if (isCloudReady && db) {
+                try {
+                    await deleteDoc(doc(getChecklistCollection(), checkId));
+                } catch (e) {
+                    console.error("체크리스트 삭제 동기화 실패:", e);
+                }
+            }
+        }
+
+        // ============================================================================
         // 9. 일정 추가 / 수정 / 삭제 모달 로직
         // ============================================================================
         function openItemModal(itemId = null, preset = {}) {
@@ -1579,6 +2026,7 @@
             renderScheduleList();
             renderCostSummary();
             renderWishlist();
+            renderChecklist();
             if (window.lucide) lucide.createIcons();
         }
 
