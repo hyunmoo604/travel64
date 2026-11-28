@@ -380,6 +380,26 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // 전역 이벤트 핸들러 최우선 바인딩 (HTML onclick 즉시 대응)
+        window.switchMainView = (...args) => switchMainView(...args);
+        window.setDayFilter = (...args) => setDayFilter(...args);
+        window.openItemModal = (...args) => openItemModal(...args);
+        window.closeItemModal = (...args) => closeItemModal(...args);
+        window.saveScheduleItem = (...args) => saveScheduleItem(...args);
+        window.deleteScheduleItem = (...args) => deleteScheduleItem(...args);
+        window.checkTimeOverlap = (...args) => checkTimeOverlap(...args);
+        window.handleTrackClick = (...args) => handleTrackClick(...args);
+        window.showGaugeTooltip = (...args) => showGaugeTooltip(...args);
+        window.moveGaugeTooltip = (...args) => moveGaugeTooltip(...args);
+        window.hideGaugeTooltip = (...args) => hideGaugeTooltip(...args);
+
+        window.setWishFilter = (...args) => setWishFilter(...args);
+        window.resetWishlistForm = (...args) => resetWishlistForm(...args);
+        window.editWishlistItem = (...args) => editWishlistItem(...args);
+        window.saveWishlistItem = (...args) => saveWishlistItem(...args);
+        window.deleteWishlistItem = (...args) => deleteWishlistItem(...args);
+        window.promoteWishToSchedule = (...args) => promoteWishToSchedule(...args);
+
         // ============================================================================
         // 1. 초기 여행 데이터 (2027.02.03 청주출발 ~ 2027.02.06 청주도착)
         // ============================================================================
@@ -782,7 +802,7 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                if (!CUSTOM_FIREBASE_CONFIG && typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
@@ -1546,26 +1566,11 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        window.switchMainView = switchMainView;
-        window.setDayFilter = setDayFilter;
-        window.openItemModal = openItemModal;
-        window.closeItemModal = closeItemModal;
-        window.saveScheduleItem = saveScheduleItem;
-        window.deleteScheduleItem = deleteScheduleItem;
-        window.checkTimeOverlap = checkTimeOverlap;
-        window.handleTrackClick = handleTrackClick;
-        window.showGaugeTooltip = showGaugeTooltip;
-        window.moveGaugeTooltip = moveGaugeTooltip;
-        window.hideGaugeTooltip = hideGaugeTooltip;
-
-        window.setWishFilter = setWishFilter;
-        window.resetWishlistForm = resetWishlistForm;
-        window.editWishlistItem = editWishlistItem;
-        window.saveWishlistItem = saveWishlistItem;
-        window.deleteWishlistItem = deleteWishlistItem;
-        window.promoteWishToSchedule = promoteWishToSchedule;
-
-        initRealtimeSync();
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", () => initRealtimeSync());
+        } else {
+            initRealtimeSync();
+        }
     </script>
 </body>
 </html>
