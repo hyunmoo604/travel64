@@ -462,133 +462,134 @@
                 area: "namba",
                 cost: 4500,
                 memo: "글리코상 인증샷 후 우라난바 골목 이자카야 생맥주"
-            },
+        let scheduleItems = JSON.parse(JSON.stringify(INITIAL_TRIP_DATA));
+        let wishlistItems = JSON.parse(JSON.stringify(INITIAL_WISHLIST_DATA));
+        let currentDayFilter = "all";
+        let currentWishFilter = "all";
+        let currentMainView = "schedule";
 
-            // Day 2 (2027-02-04 목)
-            {
-                id: "d2-1",
-                day: 2,
-                startTime: "11:00",
-                endTime: "12:30",
-                category: "food",
-                title: "점심 식사 (오코노미야키 / 규카츠)",
-                location: "난바 / 신사이바시",
-                area: "namba",
-                cost: 2500,
-                memo: "오픈 시간 맞춰 웨이팅 최소화"
-            },
-            {
-                id: "d2-2",
-                day: 2,
-                startTime: "13:00",
-                endTime: "16:00",
-                category: "sightseeing",
-                title: "오사카성 & 주변 산책",
-                location: "오사카성 공원",
-                area: "osakacastle",
-                cost: 600,
-                memo: "천수각 전망 및 공원 산책"
-            },
-            {
-                id: "d2-3",
-                day: 2,
-                startTime: "18:30",
-                endTime: "22:30",
-                category: "food",
-                title: "텐마 선술집 골목 투어",
-                location: "텐마역 일대",
-                area: "tenma",
-                cost: 6000,
-                memo: "현지인 로컬 타치노미 & 이자카야 2~3차 투어"
-            },
+        let db = null;
+        let auth = null;
+        let isCloudReady = false;
 
-            // Day 3 (2027-02-05 금)
-            {
-                id: "d3-1",
-                day: 3,
-                startTime: "12:00",
-                endTime: "13:30",
-                category: "food",
-                title: "우메다 점심 식사",
-                location: "우메다",
-                area: "umeda",
-                cost: 2200,
-                memo: "우메다 역세권 라멘 또는 장어덮밥"
-            },
-            {
-                id: "d3-2",
-                day: 3,
-                startTime: "14:00",
-                endTime: "17:30",
-                category: "sightseeing",
-                title: "우메다 쇼핑 & 공중정원 전망대",
-                location: "우메다 스카이빌딩",
-                area: "umeda",
-                cost: 1500,
-                memo: "한큐/루쿠아 쇼핑 후 일몰 시간대 공중정원 관람"
-            },
-            {
-                id: "d3-3",
-                day: 3,
-                startTime: "19:30",
-                endTime: "23:30",
-                category: "food",
-                title: "신사이바시 야키토리 & 하이볼 바",
-                location: "신사이바시",
-                area: "shinsaibashi",
-                cost: 6500,
-                memo: "금요일 밤 아메무라·신사이바시 로컬 펍 & 하이볼"
-            },
-
-            // Day 4 (2027-02-06 토)
-            {
-                id: "d4-1",
-                day: 4,
-                startTime: "10:30",
-                endTime: "11:00",
-                category: "hotel",
-                title: "체크아웃 및 짐 보관",
-                location: "소테츠 그랜드 프레사 오사카 난바",
-                area: "namba",
-                cost: 0,
-                memo: "호텔 프론트 또는 난바역 코인락커 캐리어 보관"
-            },
-            {
-                id: "d4-2",
-                day: 4,
-                startTime: "11:30",
-                endTime: "13:30",
-                category: "food",
-                title: "마지막 점심 & 기념품 쇼핑",
-                location: "난바 워크 / 다카시마야",
-                area: "namba",
-                cost: 3500,
-                memo: "면세 쇼핑 및 지인 선물 구매"
-            },
-            {
-                id: "d4-3",
-                day: 4,
-                startTime: "17:30",
-                endTime: "18:30",
-                category: "transit",
-                title: "난바 → 간사이공항 이동",
-                location: "간사이 국제공항",
-                area: "kix",
-                cost: 1450,
-                memo: "출발 2시간 전 공항 도착 및 출국 수속"
-            },
-            {
-                id: "d4-4",
-                day: 4,
-                startTime: "20:20",
-                endTime: "22:15",
-                category: "transit",
-                title: "간사이공항 → 청주공항 (귀국편)",
-                location: "청주 국제공항",
-                area: "kix",
-                cost: 0,
-                memo: "22:15 청주국제공항 도착 예정"
+        function updateSyncBadge(status, label) {
+            const badge = document.getElementById("syncStatusBadge");
+            if (!badge) return;
+            badge.classList.remove("hidden");
+            badge.classList.add("inline-flex");
+            if (status === "live") {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>${label || "실시간 공유 중"}</span>`;
+            } else if (status === "error") {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>${label || "도메인 승인 필요"}</span>`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span><span>${label || "연결 중..."}</span>`;
             }
+        }
+
+        function loadLocalFallback() {
+            try {
+                const savedSched = localStorage.getItem("osaka_trip_2027_schedule");
+                const savedWish = localStorage.getItem("osaka_trip_2027_wishlist");
+                if (savedSched) scheduleItems = JSON.parse(savedSched);
+                if (savedWish) wishlistItems = JSON.parse(savedWish);
+            } catch (e) {}
+        }
+
+        function saveLocalFallback() {
+            try {
+                localStorage.setItem("osaka_trip_2027_schedule", JSON.stringify(scheduleItems));
+                localStorage.setItem("osaka_trip_2027_wishlist", JSON.stringify(wishlistItems));
+            } catch (e) {}
+        }
+
+        function getScheduleCollection() {
+            return collection(db, "artifacts", appId, "public", "data", "scheduleItems");
+        }
+
+        function getWishlistCollection() {
+            return collection(db, "artifacts", appId, "public", "data", "wishlistItems");
+        }
+
+        async function initRealtimeSync() {
+            // 초기 UI부터 즉시 렌더링해서 클릭 및 조작이 100% 작동하도록 보장
+            loadLocalFallback();
+            renderAll();
+
+            if (!firebaseConfig) {
+                updateSyncBadge("error", "로컬 저장 모드");
+                return;
+            }
+
+            try {
+                updateSyncBadge("connecting", "실시간 연결 중...");
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // 1) 일정 컬렉션 초기 시딩 및 실시간 구독
+                const schedCol = getScheduleCollection();
+                const existingSched = await getDocs(schedCol);
+                if (existingSched.empty) {
+                    for (const item of scheduleItems) {
+                        await setDoc(doc(schedCol, item.id), item);
+                    }
+                }
+
+                onSnapshot(schedCol, (snapshot) => {
+                    const remoteItems = [];
+                    snapshot.forEach((docSnap) => {
+                        remoteItems.push(docSnap.data());
+                    });
+                    scheduleItems = remoteItems;
+                    saveLocalFallback();
+                    isCloudReady = true;
+                    updateSyncBadge("live", "실시간 공유 중");
+                    renderAll();
+                }, (err) => {
+                    console.error("일정 구독 오류:", err);
+                    updateSyncBadge("error", "Firestore 규칙 확인 필요");
+                });
+
+                // 2) 후보 메모 컬렉션 초기 시딩 및 실시간 구독
+                const wishCol = getWishlistCollection();
+                const existingWish = await getDocs(wishCol);
+                if (existingWish.empty) {
+                    for (const wish of wishlistItems) {
+                        await setDoc(doc(wishCol, wish.id), wish);
+                    }
+                }
+
+                onSnapshot(wishCol, (snapshot) => {
+                    const remoteWishes = [];
+                    snapshot.forEach((docSnap) => {
+                        remoteWishes.push(docSnap.data());
+                    });
+                    wishlistItems = remoteWishes;
+                    saveLocalFallback();
+                    renderWishlist();
+                }, (err) => {
+                    console.error("후보 메모 구독 오류:", err);
+                });
+
+            } catch (error) {
+                console.error("Firebase 연결 실패:", error);
+                if (error && error.code === "auth/unauthorized-domain") {
+                    updateSyncBadge("error", "Firebase 도메인 승인 필요");
+                    showToast("Firebase Authentication > 설정 > 승인된 도메인에 github.io 주소를 추가해주세요.");
+                } else {
+                    updateSyncBadge("error", "오프라인 임시저장 모드");
+                }
+            }
+        }
         ];
 
         const INITIAL_WISHLIST_DATA = [
