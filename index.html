@@ -378,7 +378,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // 전역 이벤트 핸들러 최우선 바인딩 (HTML onclick 즉시 대응)
         window.switchMainView = (...args) => switchMainView(...args);
@@ -787,6 +787,10 @@
             return collection(db, "artifacts", appId, "public", "data", "wishlistItems");
         }
 
+        function getSeedMetaDoc() {
+            return doc(db, "artifacts", appId, "public", "data", "meta", "seedFlags");
+        }
+
         async function initRealtimeSync() {
             loadLocalFallback();
             renderAll();
@@ -808,15 +812,35 @@
                     await signInAnonymously(auth);
                 }
 
-                // 1) 일정 컬렉션 초기 시딩 및 실시간 구독
+                // 최초 1회만 기본 데이터 시딩 (전부 삭제해도 다시 살아나지 않도록 플래그 저장)
+                const metaDocRef = getSeedMetaDoc();
+                const metaSnap = await getDoc(metaDocRef);
+                const seedFlags = metaSnap.exists() ? metaSnap.data() : {};
+
                 const schedCol = getScheduleCollection();
-                const existingSched = await getDocs(schedCol);
-                if (existingSched.empty) {
-                    for (const item of scheduleItems) {
-                        await setDoc(doc(schedCol, item.id), item);
+                const wishCol = getWishlistCollection();
+
+                if (!seedFlags.scheduleSeeded) {
+                    const existingSched = await getDocs(schedCol);
+                    if (existingSched.empty) {
+                        for (const item of scheduleItems) {
+                            await setDoc(doc(schedCol, item.id), item);
+                        }
                     }
+                    await setDoc(metaDocRef, { scheduleSeeded: true }, { merge: true });
                 }
 
+                if (!seedFlags.wishlistSeeded) {
+                    const existingWish = await getDocs(wishCol);
+                    if (existingWish.empty) {
+                        for (const wish of wishlistItems) {
+                            await setDoc(doc(wishCol, wish.id), wish);
+                        }
+                    }
+                    await setDoc(metaDocRef, { wishlistSeeded: true }, { merge: true });
+                }
+
+                // 1) 일정 컬렉션 실시간 구독
                 onSnapshot(schedCol, (snapshot) => {
                     const remoteItems = [];
                     snapshot.forEach((docSnap) => {
@@ -832,15 +856,7 @@
                     updateSyncBadge("error", "Firestore 규칙 확인");
                 });
 
-                // 2) 후보 메모 컬렉션 초기 시딩 및 실시간 구독
-                const wishCol = getWishlistCollection();
-                const existingWish = await getDocs(wishCol);
-                if (existingWish.empty) {
-                    for (const wish of wishlistItems) {
-                        await setDoc(doc(wishCol, wish.id), wish);
-                    }
-                }
-
+                // 2) 후보 메모 컬렉션 실시간 구독
                 onSnapshot(wishCol, (snapshot) => {
                     const remoteWishes = [];
                     snapshot.forEach((docSnap) => {
